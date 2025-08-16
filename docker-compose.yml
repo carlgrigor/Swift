@@ -1,0 +1,83 @@
+services:
+  db:
+    image: postgres:14-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  user-service:
+    build: .
+    working_dir: /usr/src/app/packages/user-service
+    command: npm run dev
+    ports:
+      - "3001:3001"
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    environment:
+      - DB_HOST=db
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_NAME=swift_user_service
+      - DB_PORT=5432
+      - JWT_SECRET=your-super-secret-key
+      - PORT=3001
+    depends_on:
+      db:
+        condition: service_healthy
+
+  driver-service:
+    build: .
+    working_dir: /usr/src/app/packages/driver-service
+    command: npm run dev
+    ports:
+      - "3002:3002"
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    environment:
+      - DB_HOST=db
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_NAME=swift_driver_service
+      - DB_PORT=5432
+      - JWT_SECRET=another-super-secret-key
+      - PORT=3002
+    depends_on:
+      db:
+        condition: service_healthy
+
+  delivery-service:
+    build: .
+    working_dir: /usr/src/app/packages/delivery-service
+    command: npm run dev
+    ports:
+      - "3003:3003"
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    environment:
+      - DB_HOST=db
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_NAME=swift_delivery_service
+      - DB_PORT=5432
+      - PORT=3003
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
