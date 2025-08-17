@@ -1,14 +1,13 @@
 {
   "name": "swift-backend",
   "version": "1.0.0",
-  "description": "Backend for the Swift ride-sharing application",
+  "description": "Backend for the Swift delivery application",
   "private": true,
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace=packages/user-service",
-    "test": "npm test --workspaces --if-present"
+    "dev": "npm run dev --workspaces --if-present"
   },
   "author": "Jules",
   "license": "UNLICENSED"
